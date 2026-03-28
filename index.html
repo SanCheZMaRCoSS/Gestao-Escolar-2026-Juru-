@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Escola Municipal São José — Sistema de Gestão Escolar</title>
+<title>Sistema de Gestão Escolar — Rede Municipal de Juruá/AM · 2026</title>
 <style>
   :root {
     --verde: #1a6b3c;
@@ -841,7 +841,7 @@
     <div class="escola-logo">🏫</div>
     <div class="escola-info">
       <div class="escola-nome" id="headerNomeEscola">Escola Municipal São José</div>
-      <div class="escola-sub" id="headerSubEscola">Rede Municipal de Ensino · Juruá — Amazonas · Ano Letivo 2025</div>
+      <div class="escola-sub" id="headerSubEscola">Rede Municipal de Ensino · Juruá — Amazonas · Ano Letivo 2026</div>
     </div>
     <div class="header-actions">
       <!-- Indicador online/offline + status sincronização -->
@@ -888,6 +888,7 @@
           <option value="EI">Educação Infantil</option>
           <option value="EF1">Ens. Fundamental I</option>
           <option value="EF2">Ens. Fundamental II</option>
+          <option value="EIEF">🌿 EI + Anos Iniciais (Misto)</option>
           <option value="EJA1">EJA — Fund. I</option>
           <option value="EJA2">EJA — Fund. II</option>
         </select>
@@ -1155,7 +1156,7 @@
       </div>
       <div class="form-group">
         <label class="field-label">Matrícula *</label>
-        <input type="text" id="alunoMatricula" placeholder="Ex: 2025001">
+        <input type="text" id="alunoMatricula" placeholder="Ex: 2026001">
       </div>
       <div class="form-group">
         <label class="field-label">Data de Nascimento</label>
@@ -1245,14 +1246,25 @@
       </div>
       <div class="form-group">
         <label class="field-label">Segmento *</label>
-        <select id="turmaSegmento">
+        <select id="turmaSegmento" onchange="onSegmentoTurmaChange()">
           <option value="EI">Educação Infantil</option>
           <option value="EF1">Ens. Fundamental I</option>
           <option value="EF2">Ens. Fundamental II</option>
+          <option value="EIEF">🌿 Misto — EI + Anos Iniciais</option>
           <option value="EJA1">EJA — Fundamental I</option>
           <option value="EJA2">EJA — Fundamental II</option>
         </select>
       </div>
+      <!-- Aviso misto EI+EF1 -->
+      <div id="avisoEIEF" style="display:none;grid-column:1/-1;background:rgba(124,58,237,0.08);border:1.5px solid rgba(124,58,237,0.25);border-radius:8px;padding:10px 14px;font-size:0.78rem;color:#4c1d95;line-height:1.6">
+        🌿 <strong>Segmento Misto — EI + Anos Iniciais</strong><br>
+        Modalidade comum em escolas ribeirinhas e rurais de Juruá/AM, onde crianças da
+        Educação Infantil e dos Anos Iniciais do Ensino Fundamental estudam na mesma turma.
+        A turma será automaticamente configurada como <strong>multisseriada</strong>.
+        Cada criança receberá avaliação adequada ao seu nível: <em>qualitativa</em> para EI
+        e <em>notas bimestrais</em> para os Anos Iniciais.
+      </div>
+
       <div class="form-group">
         <label class="field-label">Turno *</label>
         <select id="turmaTurno">
@@ -1293,6 +1305,13 @@
             <option value="3º Ano">3º Ano</option>
             <option value="4º Ano">4º Ano</option>
             <option value="5º Ano">5º Ano</option>
+          </optgroup>
+          <optgroup label="🌿 Misto EI + Anos Iniciais">
+            <option value="EI+EF1 (Berçário ao 5º Ano)">EI + EF1 (Berçário ao 5º Ano)</option>
+            <option value="EI+EF1 (Maternal ao 5º Ano)">EI + EF1 (Maternal ao 5º Ano)</option>
+            <option value="EI+EF1 (Pré ao 5º Ano)">EI + EF1 (Pré ao 5º Ano)</option>
+            <option value="EI+EF1 (Pré I e Pré II ao 3º Ano)">EI + EF1 (Pré ao 3º Ano)</option>
+            <option value="EI+EF1 (1º ao 5º Ano com Pré)">EI + EF1 (1º ao 5º Ano com Pré)</option>
           </optgroup>
           <optgroup label="Ens. Fundamental II">
             <option value="6º Ano">6º Ano</option>
@@ -1353,7 +1372,7 @@
       </div>
       <div class="form-group">
         <label class="field-label">Ano Letivo</label>
-        <input type="text" id="cfgAnoLetivo" placeholder="Ex: 2025">
+        <input type="text" id="cfgAnoLetivo" placeholder="Ex: 2026">
       </div>
       <div class="form-group">
         <label class="field-label">INEP / Código da Escola</label>
@@ -1437,6 +1456,10 @@ const ANOS_POR_SEGMENTO = {
   EI:   ['Berçário','Maternal I','Maternal II','Pré I','Pré II'],
   EF1:  ['1º Ano','2º Ano','3º Ano','4º Ano','5º Ano'],
   EF2:  ['6º Ano','7º Ano','8º Ano','9º Ano'],
+  // EIEF = Segmento misto Educação Infantil + Anos Iniciais
+  // (realidade comum em escolas ribeirinhas e rurais do Amazonas)
+  EIEF: ['Berçário','Maternal I','Maternal II','Pré I','Pré II',
+         '1º Ano','2º Ano','3º Ano','4º Ano','5º Ano'],
   EJA1: ['EJA 1ª Etapa (1º ano)','EJA 2ª Etapa (2º e 3º anos)','EJA 3ª Etapa (4º e 5º anos)'],
   EJA2: ['EJA 1ª Etapa (6º e 7º anos)','EJA 2ª Etapa (8º e 9º anos)']
 };
@@ -1472,12 +1495,14 @@ const DISCIPLINAS = {
 };
 
 // Média mínima por segmento (Art. 11 Portaria 247/2025 para EJA; padrão MEC para EF)
-const MEDIA_APROVACAO = { EI: null, EF1: 6.0, EF2: 6.0, EJA1: 6.0, EJA2: 6.0 };
+// EIEF: média varia por aluno (EI=qualitativo, EF1=6,0) — resolvido via getDiscAluno()
+const MEDIA_APROVACAO = { EI: null, EF1: 6.0, EF2: 6.0, EIEF: null, EJA1: 6.0, EJA2: 6.0 };
 
 const SEGMENTO_LABEL = {
   EI:   'Educação Infantil',
   EF1:  'Ens. Fund. I',
   EF2:  'Ens. Fund. II',
+  EIEF: 'EI + Anos Iniciais',
   EJA1: 'EJA — Fund. I',
   EJA2: 'EJA — Fund. II'
 };
@@ -1486,6 +1511,7 @@ const SEGMENTO_ICON = {
   EI:   '🌱',
   EF1:  '📗',
   EF2:  '📘',
+  EIEF: '🌿',
   EJA1: '🌙',
   EJA2: '🌙'
 };
@@ -1503,18 +1529,18 @@ let turmas = [
 ];
 
 let alunos = [
-  { id: 1, nome: 'Alice Souza Ferreira', matricula: '2025001', turmaId: 2, nasc: '2016-04-12', resp: 'Maria Souza', contato: '(97) 99999-0001' },
-  { id: 2, nome: 'Bruno Lima Costa', matricula: '2025002', turmaId: 2, nasc: '2016-07-23', resp: 'João Costa', contato: '(97) 99999-0002' },
-  { id: 3, nome: 'Carla Nascimento', matricula: '2025003', turmaId: 2, nasc: '2016-02-14', resp: 'Sônia Nascimento', contato: '(97) 99999-0003' },
-  { id: 4, nome: 'Daniel Melo Pinheiro', matricula: '2025004', turmaId: 2, nasc: '2016-09-05', resp: 'Raimundo Melo', contato: '(97) 99999-0004' },
-  { id: 5, nome: 'Eduarda Farias Brito', matricula: '2025005', turmaId: 2, nasc: '2016-11-30', resp: 'Conceição Brito', contato: '(97) 99999-0005' },
-  { id: 6, nome: 'Felipe Rocha Santos', matricula: '2025006', turmaId: 2, nasc: '2016-06-18', resp: 'Antônia Santos', contato: '(97) 99999-0006' },
-  { id: 7, nome: 'Gabriela Cruz Araújo', matricula: '2025007', turmaId: 2, nasc: '2016-01-22', resp: 'Francisco Araújo', contato: '(97) 99999-0007' },
-  { id: 8, nome: 'Heitor Moraes da Silva', matricula: '2025008', turmaId: 2, nasc: '2016-08-11', resp: 'Lúcia Silva', contato: '(97) 99999-0008' },
-  { id: 9, nome: 'Isabela Torres Lima', matricula: '2025009', turmaId: 4, nasc: '2012-03-09', resp: 'Pedro Lima', contato: '(97) 99999-0009' },
-  { id: 10, nome: 'João Paulo Gomes', matricula: '2025010', turmaId: 4, nasc: '2012-10-17', resp: 'Ana Gomes', contato: '(97) 99999-0010' },
-  { id: 11, nome: 'Karen Alves Mendes', matricula: '2025011', turmaId: 4, nasc: '2012-05-25', resp: 'Marcos Mendes', contato: '(97) 99999-0011' },
-  { id: 12, nome: 'Lucas Pereira Dias', matricula: '2025012', turmaId: 4, nasc: '2012-12-03', resp: 'Teresa Dias', contato: '(97) 99999-0012' }
+  { id: 1, nome: 'Alice Souza Ferreira', matricula: '2026001', turmaId: 2, nasc: '2016-04-12', resp: 'Maria Souza', contato: '(97) 99999-0001' },
+  { id: 2, nome: 'Bruno Lima Costa', matricula: '2026002', turmaId: 2, nasc: '2016-07-23', resp: 'João Costa', contato: '(97) 99999-0002' },
+  { id: 3, nome: 'Carla Nascimento', matricula: '2026003', turmaId: 2, nasc: '2016-02-14', resp: 'Sônia Nascimento', contato: '(97) 99999-0003' },
+  { id: 4, nome: 'Daniel Melo Pinheiro', matricula: '2026004', turmaId: 2, nasc: '2016-09-05', resp: 'Raimundo Melo', contato: '(97) 99999-0004' },
+  { id: 5, nome: 'Eduarda Farias Brito', matricula: '2026005', turmaId: 2, nasc: '2016-11-30', resp: 'Conceição Brito', contato: '(97) 99999-0005' },
+  { id: 6, nome: 'Felipe Rocha Santos', matricula: '2026006', turmaId: 2, nasc: '2016-06-18', resp: 'Antônia Santos', contato: '(97) 99999-0006' },
+  { id: 7, nome: 'Gabriela Cruz Araújo', matricula: '2026007', turmaId: 2, nasc: '2016-01-22', resp: 'Francisco Araújo', contato: '(97) 99999-0007' },
+  { id: 8, nome: 'Heitor Moraes da Silva', matricula: '2026008', turmaId: 2, nasc: '2016-08-11', resp: 'Lúcia Silva', contato: '(97) 99999-0008' },
+  { id: 9, nome: 'Isabela Torres Lima', matricula: '2026009', turmaId: 4, nasc: '2012-03-09', resp: 'Pedro Lima', contato: '(97) 99999-0009' },
+  { id: 10, nome: 'João Paulo Gomes', matricula: '2026010', turmaId: 4, nasc: '2012-10-17', resp: 'Ana Gomes', contato: '(97) 99999-0010' },
+  { id: 11, nome: 'Karen Alves Mendes', matricula: '2026011', turmaId: 4, nasc: '2012-05-25', resp: 'Marcos Mendes', contato: '(97) 99999-0011' },
+  { id: 12, nome: 'Lucas Pereira Dias', matricula: '2026012', turmaId: 4, nasc: '2012-12-03', resp: 'Teresa Dias', contato: '(97) 99999-0012' }
 ];
 
 // notas[alunoId][disciplina][bimestre] = valor
@@ -1717,7 +1743,7 @@ function init() {
 function aplicarNomeEscola() {
   document.getElementById('headerNomeEscola').textContent = nomeEscola;
   document.getElementById('headerSubEscola').textContent =
-    'Rede Municipal de Ensino · ' + municipioEscola + ' · Ano Letivo ' + (configEscola.anoLetivo || '2025');
+    'Rede Municipal de Ensino · ' + municipioEscola + ' · Ano Letivo ' + (configEscola.anoLetivo || '2026');
   document.title = nomeEscola + ' — Sistema de Gestão Escolar';
 }
 
@@ -1863,11 +1889,11 @@ function renderFrequencia() {
     return;
   }
   const mes = parseInt(document.getElementById('selMes').value);
-  const diasMes = new Date(2025, mes, 0).getDate();
+  const diasMes = new Date(2026, mes, 0).getDate();
   // Dias úteis (seg-sex simplificado: mostrar apenas alguns dias por mês)
   const diasUteis = [];
   for (let d = 1; d <= diasMes; d++) {
-    const dow = new Date(2025, mes - 1, d).getDay();
+    const dow = new Date(2026, mes - 1, d).getDay();
     if (dow >= 1 && dow <= 5) diasUteis.push(d);
   }
   const diasShow = diasUteis.slice(0, 22); // Máx 22 dias
@@ -1927,12 +1953,12 @@ function toggleFreq(alunoId, mes, dia) {
 
 function marcarTodos(v) {
   const mes = parseInt(document.getElementById('selMes').value);
-  const diasMes = new Date(2025, mes, 0).getDate();
+  const diasMes = new Date(2026, mes, 0).getDate();
   alunosFiltrados.forEach(a => {
     if (!frequencia[a.id]) frequencia[a.id] = {};
     if (!frequencia[a.id][mes]) frequencia[a.id][mes] = {};
     for (let d = 1; d <= diasMes; d++) {
-      const dow = new Date(2025, mes - 1, d).getDay();
+      const dow = new Date(2026, mes - 1, d).getDay();
       if (dow >= 1 && dow <= 5) frequencia[a.id][mes][d] = v;
     }
   });
@@ -1963,9 +1989,13 @@ function getDiscAluno(aluno) {
 }
 
 // Retorna o segmento a partir do ano/série individual
+// Para anos que aparecem em múltiplos segmentos (ex: Pré II aparece em EI e EIEF),
+// prioriza o segmento mais específico (EI sobre EIEF, EF1 sobre EIEF)
 function getSegmentoByAno(ano) {
-  for (const [seg, anos] of Object.entries(ANOS_POR_SEGMENTO)) {
-    if (anos.includes(ano)) return seg;
+  // Prioridade: segmentos específicos antes do misto
+  const prioridade = ['EI','EF1','EF2','EJA1','EJA2','EIEF'];
+  for (const seg of prioridade) {
+    if ((ANOS_POR_SEGMENTO[seg] || []).includes(ano)) return seg;
   }
   return null;
 }
@@ -2016,13 +2046,16 @@ function renderNotas() {
 
   const seg = turmaAtual.segmento;
   const bim = bimestreAtual;
-  const isMultiRender = turmaAtual.multisseriada && turmaAtual.anos && turmaAtual.anos.length > 1;
+  // EIEF é sempre tratado como multisseriado (EI + EF1 por natureza)
+  const isMultiRender = (turmaAtual.multisseriada && turmaAtual.anos && turmaAtual.anos.length > 1)
+                     || seg === 'EIEF';
+                     || seg === 'EIEF';
   // Para renderização inicial (fallback): pega disciplinas do segmento da turma
   const discs = DISCIPLINAS[seg];
   const mediaMin = MEDIA_APROVACAO[seg]; // null para EI
 
   // ── Educação Infantil: avaliação qualitativa, sem notas ──
-  if (seg === 'EI') {
+  if (seg === 'EI') { // Apenas Educação Infantil pura (não EIEF)
     const niveisEI = ['NS — Não Satisfatório', 'PS — Parcialmente Satisfatório', 'S — Satisfatório', 'PD — Plenamente Desenvolvido'];
     let html = `
       <div style="padding:12px 16px 4px;font-size:0.75rem;background:#e8f5ee;border-bottom:1px solid #c3e6cb;color:#155724;line-height:1.6">
@@ -2231,7 +2264,7 @@ function renderMediasFinal() {
   const discs = DISCIPLINAS[seg];
   const mediaMin = MEDIA_APROVACAO[seg]; // null = EI (sem nota)
 
-  // ── Educação Infantil: síntese qualitativa anual ──
+  // ── EI pura: síntese qualitativa anual (não se aplica a EIEF) ──
   if (seg === 'EI') {
     const descEI = { NS:'Não Satisfatório', PS:'Parcialmente Satisfatório', S:'Satisfatório', PD:'Plenamente Desenvolvido' };
     const corEI  = { NS:'sit-rep', PS:'sit-rec', S:'sit-ap', PD:'sit-ap' };
@@ -2556,6 +2589,19 @@ function cadastrarAluno() {
 }
 
 // ===== TURMAS MULTISSERIADAS — UI =====
+function onSegmentoTurmaChange() {
+  const seg = document.getElementById('turmaSegmento').value;
+  const avisoEl = document.getElementById('avisoEIEF');
+  if (avisoEl) avisoEl.style.display = seg === 'EIEF' ? '' : 'none';
+  // Se EIEF, força seleção multisseriada
+  if (seg === 'EIEF') {
+    document.getElementById('tipoMulti').checked = true;
+    onTipoTurmaChange();
+  }
+  // Atualiza checkboxes se já estiver no modo multi
+  if (document.getElementById('tipoMulti').checked) renderAnosCheckboxes();
+}
+
 function onTipoTurmaChange() {
   const isMulti = document.getElementById('tipoMulti').checked;
   document.getElementById('areaAnoRegular').style.display = isMulti ? 'none' : '';
@@ -2763,13 +2809,13 @@ let configEscola = {
   diretor: '',
   secretario: '',
   inep: '',
-  anoLetivo: '2025'
+  anoLetivo: '2026'
 };
 
 function abrirConfigEscola() {
   document.getElementById('cfgNomeEscola').value = nomeEscola;
   document.getElementById('cfgMunicipio').value = municipioEscola;
-  document.getElementById('cfgAnoLetivo').value = configEscola.anoLetivo || '2025';
+  document.getElementById('cfgAnoLetivo').value = configEscola.anoLetivo || '2026';
   document.getElementById('cfgInep').value = configEscola.inep || '';
   document.getElementById('cfgDiretor').value = configEscola.diretor || '';
   document.getElementById('cfgSecretario').value = configEscola.secretario || '';
@@ -2780,7 +2826,7 @@ function salvarConfigEscola() {
   if (!nome) { showToast('⚠️ Informe o nome da escola!', 'gold'); return; }
   nomeEscola = nome;
   municipioEscola = document.getElementById('cfgMunicipio').value.trim() || municipioEscola;
-  configEscola.anoLetivo = document.getElementById('cfgAnoLetivo').value.trim() || '2025';
+  configEscola.anoLetivo = document.getElementById('cfgAnoLetivo').value.trim() || '2026';
   configEscola.inep = document.getElementById('cfgInep').value.trim();
   configEscola.diretor = document.getElementById('cfgDiretor').value.trim();
   configEscola.secretario = document.getElementById('cfgSecretario').value.trim();
@@ -3014,7 +3060,7 @@ function carregarConfigCloud() {
 function abrirConfigEscola() {
   document.getElementById('cfgNomeEscola').value  = nomeEscola;
   document.getElementById('cfgMunicipio').value   = municipioEscola;
-  document.getElementById('cfgAnoLetivo').value   = configEscola.anoLetivo || '2025';
+  document.getElementById('cfgAnoLetivo').value   = configEscola.anoLetivo || '2026';
   document.getElementById('cfgInep').value        = configEscola.inep || '';
   document.getElementById('cfgDiretor').value     = configEscola.diretor || '';
   document.getElementById('cfgSecretario').value  = configEscola.secretario || '';
@@ -3030,7 +3076,7 @@ function salvarConfigEscola() {
   if (!nome) { showToast('⚠️ Informe o nome da escola!', 'gold'); return; }
   nomeEscola      = nome;
   municipioEscola = document.getElementById('cfgMunicipio').value.trim()   || municipioEscola;
-  configEscola.anoLetivo   = document.getElementById('cfgAnoLetivo').value.trim()  || '2025';
+  configEscola.anoLetivo   = document.getElementById('cfgAnoLetivo').value.trim()  || '2026';
   configEscola.inep        = document.getElementById('cfgInep').value.trim();
   configEscola.diretor     = document.getElementById('cfgDiretor').value.trim();
   configEscola.secretario  = document.getElementById('cfgSecretario').value.trim();
